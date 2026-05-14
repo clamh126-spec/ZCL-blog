@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZCL · 建筑安全笔记</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f8fafb;
+    color: #2c3e50;
+    line-height: 1.8;
+    font-size: 16px;
+  }
+  a { color: #4a8ba8; text-decoration: none; transition: color .2s; }
+  a:hover { color: #306f8a; }
+
+  /* ---- Header ---- */
+  header {
+    background: #fff;
+    border-bottom: 1px solid #e6eef2;
+    position: sticky; top: 0; z-index: 10;
+  }
+  header .inner {
+    max-width: 780px; margin: 0 auto; padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 62px;
+  }
+  header .site-title {
+    font-size: 22px; font-weight: 700; color: #2c3e50; letter-spacing: 1px;
+  }
+  header .site-title span { color: #4a8ba8; }
+  header .site-desc {
+    font-size: 12px; color: #8aa0ae; margin-left: 10px; font-weight: 400; letter-spacing: 0;
+  }
+  header nav a {
+    font-size: 14px; color: #555; padding: 6px 14px; border-radius: 6px;
+  }
+  header nav a:hover { background: #e8f0f5; color: #2c3e50; }
+
+  /* ---- Main container ---- */
+  .container { max-width: 780px; margin: 0 auto; padding: 44px 24px 60px; }
+
+  /* ---- Article list ---- */
+  .page-title { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+  .page-subtitle { font-size: 14px; color: #8aa0ae; margin-bottom: 32px; }
+  .article-item {
+    background: #fff; border-radius: 8px; padding: 24px 28px;
+    margin-bottom: 18px; border: 1px solid #e6eef2; cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .article-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(74,139,168,.08);
+  }
+  .article-item h2 { font-size: 19px; font-weight: 600; margin-bottom: 8px; color: #2c3e50; }
+  .article-item .meta {
+    font-size: 13px; color: #8aa0ae; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .article-item .meta .tag {
+    display: inline-block; background: #e8f0f5; color: #4a8ba8;
+    padding: 0 10px; border-radius: 3px; font-size: 12px;
+  }
+  .article-item .summary { font-size: 14px; color: #5a6f7a; line-height: 1.7; }
+
+  /* ---- Article detail ---- */
+  #detail-view { display: none; }
+  #detail-view .back {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 14px; color: #4a8ba8; margin-bottom: 28px;
+    padding: 6px 14px; border-radius: 6px; border: 1px solid #d6e3ea;
+  }
+  #detail-view .back:hover { background: #e8f0f5; }
+  #detail-view .back::before { content: "←"; }
+  #detail-view .detail-title { font-size: 27px; font-weight: 700; line-height: 1.4; margin-bottom: 10px; }
+  #detail-view .detail-meta {
+    font-size: 14px; color: #8aa0ae; margin-bottom: 32px;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  #detail-view .detail-meta .tag {
+    display: inline-block; background: #e8f0f5; color: #4a8ba8;
+    padding: 0 12px; border-radius: 3px; font-size: 13px;
+  }
+  #detail-body {
+    background: #fff; border-radius: 8px; padding: 32px 36px;
+    border: 1px solid #e6eef2;
+  }
+  #detail-body h2 { font-size: 21px; margin: 32px 0 12px; color: #1e3a4a; }
+  #detail-body h3 { font-size: 17px; margin: 24px 0 10px; color: #2c5f7a; }
+  #detail-body p { margin-bottom: 16px; color: #3d525b; }
+  #detail-body ul, #detail-body ol { margin: 0 0 16px 20px; color: #3d525b; }
+  #detail-body li { margin-bottom: 6px; }
+  #detail-body strong { color: #1e3a4a; }
+  #detail-body code {
+    background: #eef4f8; color: #4a7a8a; padding: 2px 7px; border-radius: 4px;
+    font-family: "SF Mono", "Fira Code", "Consolas", monospace; font-size: 14px;
+  }
+  #detail-body pre {
+    background: #f4f8fa; border: 1px solid #dce8ee; border-radius: 6px;
+    padding: 18px 20px; overflow-x: auto; margin: 0 0 16px;
+  }
+  #detail-body pre code {
+    background: none; padding: 0; color: #2c3e50; font-size: 14px;
+  }
+  #detail-body blockquote {
+    border-left: 4px solid #4a8ba8; background: #f4f8fa;
+    padding: 12px 18px; margin: 0 0 16px; color: #5a6f7a; border-radius: 0 4px 4px 0;
+  }
+  #detail-body hr { border: none; border-top: 1px solid #e6eef2; margin: 28px 0; }
+
+  /* ---- Footer ---- */
+  footer {
+    text-align: center; color: #9ab0bc; font-size: 13px;
+    padding: 32px 24px; border-top: 1px solid #e6eef2;
+  }
+
+  /* ---- Visibility ---- */
+  #list-view.show, #detail-view.show { display: block; }
+
+  /* ---- Responsive ---- */
+  @media (max-width: 540px) {
+    .container { padding: 24px 16px 40px; }
+    .article-item { padding: 18px 20px; }
+    #detail-body { padding: 20px; }
+    #detail-view .detail-title { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="inner">
+    <a href="#" class="site-title">
+      ZCL<span class="site-desc">建筑安全技术笔记</span>
+    </a>
+    <nav><a href="#" id="nav-home">首页</a></nav>
+  </div>
+</header>
+
+<div class="container">
+  <!-- 文章列表 -->
+  <div id="list-view" class="show">
+    <h1 class="page-title">技术笔记</h1>
+    <p class="page-subtitle">建筑行业安全生产 · 现场经验 · 规范解读</p>
+    <div id="article-list"></div>
+  </div>
+
+  <!-- 文章详情 -->
+  <div id="detail-view">
+    <a href="#" class="back" id="back-btn">返回列表</a>
+    <h1 class="detail-title" id="detail-title"></h1>
+    <div class="detail-meta" id="detail-meta"></div>
+    <div id="detail-body"></div>
+  </div>
+</div>
+
+<footer>&copy; 2026 ZCL 建筑安全笔记 &nbsp;·&nbsp; 记录 · 分享 · 守护安全</footer>
+
+<script>
+// ==================== 文章数据 ====================
+const articles = [
+  {
+    id: "site-safety",
+    title: "施工现场临时用电安全管理要点",
+    date: "2026-04-22",
+    tag: "现场安全",
+    summary: "临时用电是施工现场最常见的安全隐患之一。本文梳理了 TN-S 系统、三级配电两级保护、接地与接零等关键技术要求，以及日常检查中的常见问题。",
+    content: `
+      <p>施工现场临时用电事故频发，多数源于系统配置不当或日常管理疏忽。以下是结合 <strong>JGJ 46-2024</strong> 规范整理的核心要点。</p>
+
+      <h2>TN-S 系统（三相五线制）</h2>
+      <p>临时用电必须采用 TN-S 接零保护系统，即三根相线（L1、L2、L3）+ 一根中性线（N）+ 一根保护零线（PE）。</p>
+      <p>关键要求：</p>
+      <ul>
+        <li><strong>严禁混用</strong>：N 线和 PE 线在系统中任何位置不得合并或互换。</li>
+        <li><strong>重复接地</strong>：PE 线必须在总配电箱、分配电箱和末端开关箱处做重复接地，阻值不大于 10Ω。</li>
+        <li><strong>色标区分</strong>：L 线为黄/绿/红色，N 线为蓝色，PE 线为黄绿双色。</li>
+      </ul>
+
+      <h2>三级配电 · 两级保护</h2>
+      <pre><code>总配电箱（一级）
+    ↓
+分配电箱（二级）
+    ↓
+开关箱（三级）→ 用电设备</code></pre>
+      <ul>
+        <li><strong>三级配电</strong>：从总箱到设备之间不超过三级配电，开关箱必须做到"一机一闸一漏一箱"。</li>
+        <li><strong>两级保护</strong>：总配电箱和开关箱内必须装设漏电保护器，参数匹配：总箱漏电动作电流 75~150mA、延时 ≤0.2s；开关箱 ≤30mA、动作时间 ≤0.1s。</li>
+      </ul>
+
+      <h2>常见隐患与检查要点</h2>
+      <ul>
+        <li>电缆沿地面明敷未做保护，容易被机械损伤 —— 应穿管埋地或架空敷设。</li>
+        <li>开关箱距离设备超过 3m —— 规范要求不超过 3m，便于紧急断电。</li>
+        <li>使用花线、护套线代替电缆 —— 现场必须使用橡套电缆。</li>
+        <li>漏电保护器未定期试验 —— 每月至少按一次试验按钮，确保灵敏可靠。</li>
+      </ul>
+
+      <blockquote>临时用电不是"临时凑合"。每一根线、每一级保护，背后都是生命安全的底线。</blockquote>
+    `
+  },
+  {
+    id: "hazard-id",
+    title: "危险源辨识与风险评估实操指南",
+    date: "2026-04-08",
+    tag: "安全管理",
+    summary: "危险源辨识是安全管理的首要环节。本文介绍 LEC 评价法的具体使用方法，并结合施工现场实际案例说明如何开展危险源辨识工作。",
+    content: `
+      <p>危险源辨识是安全生产管理的第一步。只有"找得准"，才能"管得住"。最常用的方法是 <strong>LEC 评价法</strong>。</p>
+
+      <h2>LEC 评价法</h2>
+      <p>风险值 D = L × E × C，其中：</p>
+      <ul>
+        <li><strong>L（事故发生的可能性）</strong>：取值 0.1~10，从"最不可能"到"完全可能预料"。</li>
+        <li><strong>E（人员暴露频率）</strong>：取值 0.5~10，从"极少暴露"到"连续暴露"。</li>
+        <li><strong>C（后果严重性）</strong>：取值 1~100，从"轻微伤害"到"多人死亡"。</li>
+      </ul>
+      <p>风险等级划分：</p>
+      <pre><code>D ≥ 160    —— 重大风险（红色），需立即停工整改
+70 ≤ D < 160 —— 较大风险（橙色），制定专项方案
+20 ≤ D < 70  —— 一般风险（黄色），加强日常管理
+D < 20      —— 低风险（蓝色），维持现有措施</code></pre>
+
+      <h2>施工现场典型危险源清单</h2>
+      <table style="width:100%;border-collapse:collapse;margin-bottom:16px;font-size:14px;">
+        <thead>
+          <tr style="background:#e8f0f5;">
+            <th style="padding:8px 12px;text-align:left;border:1px solid #d6e3ea;">作业活动</th>
+            <th style="padding:8px 12px;text-align:left;border:1px solid #d6e3ea;">危险源</th>
+            <th style="padding:8px 12px;text-align:left;border:1px solid #d6e3ea;">风险等级</th>
+            <th style="padding:8px 12px;text-align:left;border:1px solid #d6e3ea;">控制措施</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td style="padding:8px 12px;border:1px solid #d6e3ea;">基坑开挖</td><td style="padding:8px 12px;border:1px solid #d6e3ea;">边坡坍塌</td><td style="padding:8px 12px;border:1px solid #d6e3ea;">重大</td><td style="padding:8px 12px;border:1px solid #d6e3ea;">放坡+支护+监测</td></tr>
+          <tr><td style="padding:8px 12px;border:1px solid #d6e3ea;">脚手架搭拆</td><td style="padding:8px 12px;border:1px solid #d6e3ea;">高处坠落</td><td style="padding:8px 12px;border:1px solid #d6e3ea;">重大</td><td style="padding:8px 12px;border:1px solid #d6e3ea;">安全带+安全网+护栏</td></tr>
+          <tr><td style="padding:8px 12px;border:1px solid #d6e3ea;">塔吊作业</td><td style="padding:8px 12px;border:1px solid #d6e3ea;">物体打击</td><td style="padding:8px 12px;border:1px solid #d6e3ea;">较大</td><td style="padding:8px 12px;border:1px solid #d6e3ea;">警戒区+信号工+限位器</td></tr>
+          <tr><td style="padding:8px 12px;border:1px solid #d6e3ea;">焊接作业</td><td style="padding:8px 12px;border:1px solid #d6e3ea;">火灾</td><td style="padding:8px 12px;border:1px solid #d6e3ea;">一般</td><td style="padding:8px 12px;border:1px solid #d6e3ea;">动火审批+灭火器+监护</td></tr>
+        </tbody>
+      </table>
+
+      <h2>辨识工作流程</h2>
+      <ol>
+        <li>划分作业单元（按施工阶段或区域）。</li>
+        <li>逐一识别危险源（人、机、料、法、环五个维度）。</li>
+        <li>LEC 评分，确定风险等级。</li>
+        <li>制定控制措施（消除 → 替代 → 工程控制 → 管理控制 → PPE）。</li>
+        <li>定期评审更新（每季度至少一次，施工条件变化时立即更新）。</li>
+      </ol>
+
+      <blockquote>危险源辨识不是一次性的纸面工作，而是动态的、持续的过程。辨识不到位的方案，本身就是最大的隐患。</blockquote>
+    `
+  },
+  {
+    id: "safety-docs",
+    title: "建筑安全资料管理体系与归档规范",
+    date: "2026-03-20",
+    tag: "资料管理",
+    summary: "安全资料是施工安全管理的重要凭证。本文讲解了安全资料分类体系、归档要求以及日常管理中的常见问题，帮助安全管理人员建立规范的资料管理制度。",
+    content: `
+      <p>安全资料常被看作"应付检查"的负担，但规范的安全资料体系实际上是现场管理的真实映射。规范的资料管理能为事故调查、责任追溯提供关键证据。</p>
+
+      <h2>安全资料分类体系</h2>
+      <p>按 <strong>JGJ/T 185-2024</strong> 要求，安全资料一般分为以下大类：</p>
+      <ol>
+        <li><strong>安全管理基本资料</strong> — 安全生产责任制、管理制度、目标分解等。</li>
+        <li><strong>安全技术资料</strong> — 施工组织设计中的安全措施、专项施工方案、安全技术交底。</li>
+        <li><strong>安全教育与培训</strong> — 三级教育记录、日常培训签到、考试试卷、特种作业人员证书。</li>
+        <li><strong>安全检查与整改</strong> — 定期/专项检查记录、隐患整改通知单及回复、复查记录。</li>
+        <li><strong>机械设备管理</strong> — 进场验收、定期维保记录、安拆方案及验收。</li>
+        <li><strong>劳动防护用品</strong> — 采购台账、发放记录、报废记录。</li>
+        <li><strong>应急管理</strong> — 应急预案、演练记录、评价报告。</li>
+        <li><strong>事故管理</strong> — 事故报告、调查记录、整改措施（无事故时保留此分类备查）。</li>
+      </ol>
+
+      <h2>归档要求</h2>
+      <ul>
+        <li><strong>及时性</strong>：资料应在事件发生后 24 小时内完成归档，不得事后补签。</li>
+        <li><strong>真实性</strong>：签字必须由本人签署，严禁代签。日期、内容需与实际一致。</li>
+        <li><strong>完整性</strong>：每一类资料应形成闭环 —— 有检查就有记录，有隐患就有整改回复。</li>
+        <li><strong>台账化</strong>：建立总目录和分类台账，方便查阅和检索。</li>
+      </ul>
+      <p>建议使用 <strong>目录索引 + 卷内目录 + 资料卡片</strong> 三层索引体系，确保任何一份资料能在 5 分钟内找到。</p>
+
+      <h2>常见问题</h2>
+      <ul>
+        <li><strong>方案与现场两张皮</strong> —— 编制的安全方案和现场实际做法不一致，资料失去意义。应做到"写你所做，做你所写"。</li>
+        <li><strong>交底流于形式</strong> —— 安全技术交底照本宣科，工人签完字就走。交底应针对当天工序，用工人听得懂的语言。</li>
+        <li><strong>检查记录模板化</strong> —— 每次检查都写"正常"，等于没检查。记录应描述具体问题、部位和整改要求。</li>
+      </ul>
+
+      <blockquote>安全资料不是写给检查人员看的，而是写给自己和工友的安全账本。每一份认真的记录，都是对生命的交代。</blockquote>
+    `
+  }
+];
+
+// ==================== 路由 ====================
+function renderList() {
+  const container = document.getElementById('article-list');
+  container.innerHTML = articles.map(a => `
+    <div class="article-item" data-id="${a.id}">
+      <h2>${a.title}</h2>
+      <div class="meta">
+        <span>${a.date}</span>
+        <span class="tag">${a.tag}</span>
+      </div>
+      <div class="summary">${a.summary}</div>
+    </div>
+  `).join('');
+}
+
+function renderDetail(id) {
+  const article = articles.find(a => a.id === id);
+  if (!article) {
+    document.getElementById('list-view').classList.remove('show');
+    document.getElementById('detail-view').classList.add('show');
+    document.getElementById('detail-title').textContent = '文章未找到';
+    document.getElementById('detail-meta').innerHTML = '';
+    document.getElementById('detail-body').innerHTML = '<p>抱歉，该文章不存在或已被删除。</p>';
+    return;
+  }
+  document.getElementById('list-view').classList.remove('show');
+  document.getElementById('detail-view').classList.add('show');
+  document.getElementById('detail-title').textContent = article.title;
+  document.getElementById('detail-meta').innerHTML = `
+    <span>${article.date}</span>
+    <span class="tag">${article.tag}</span>
+  `;
+  document.getElementById('detail-body').innerHTML = article.content;
+  window.scrollTo(0, 0);
+}
+
+function showList() {
+  document.getElementById('detail-view').classList.remove('show');
+  document.getElementById('list-view').classList.add('show');
+  window.location.hash = '';
+}
+
+// ==================== 路由监听 ====================
+function handleRoute() {
+  const hash = window.location.hash.slice(1);
+  if (!hash) {
+    showList();
+  } else {
+    renderDetail(hash);
+  }
+}
+
+// ==================== 事件绑定 ====================
+document.addEventListener('DOMContentLoaded', () => {
+  renderList();
+
+  document.getElementById('article-list').addEventListener('click', e => {
+    const item = e.target.closest('.article-item');
+    if (item) {
+      window.location.hash = item.dataset.id;
+    }
+  });
+
+  document.getElementById('back-btn').addEventListener('click', e => {
+    e.preventDefault();
+    showList();
+  });
+
+  document.getElementById('nav-home').addEventListener('click', e => {
+    e.preventDefault();
+    showList();
+  });
+
+  window.addEventListener('hashchange', handleRoute);
+  handleRoute();
+});
+</script>
+</body>
+</html>
